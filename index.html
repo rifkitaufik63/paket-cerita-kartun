@@ -285,7 +285,7 @@ footer a{color:#4ade80;font-weight:800}
       </div>
       <p class="hero-note">Tanpa menggambar. Tanpa aplikasi edit. Bisa dari HP. Created by Rifki.</p>
     </div>
-    <div class="phone" aria-label="Contoh video vertikal"><div id="heroStage"></div>
+    <div class="phone" aria-label="Contoh video vertikal"><video src="contoh-gemini-kecil.mp4" controls playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000"></video>
     </div>
   </div>
   <div class="cast" id="castRow" aria-label="Contoh tokoh siap pakai"></div>
@@ -384,7 +384,7 @@ footer a{color:#4ade80;font-weight:800}
     <p class="kicker">Contoh hasil</p>
     <h2>Satu kalimat ide, <span class="hl">jadi video yang bergerak &amp; bersuara</span></h2>
     <p class="sub">Tekan tombol putar: gaya kartun 3D low-poly kampung, satu tokoh besar di tengah layar, adegan berganti potong demi potong, judul pertanyaan di kiri atas, dan subtitel cuma 2–3 kata yang menyala kuning per kata mengikuti suara — gaya video cerita yang ramai di Facebook dan TikTok.</p>
-    <div class="grid2" id="examples"></div>
+    <div class="example" style="max-width:340px;margin:0 auto 28px"><video src="contoh-gemini-kecil.mp4" controls playsinline preload="metadata" style="width:100%;display:block;border-radius:20px;background:#000"></video><h3>Contoh video Gemini</h3><p>Contoh hasil video memakai file contoh-gemini-kecil.mp4.</p></div><div class="grid2" id="examples"></div>
   </section>
 
   <!-- CARA -->
@@ -1223,7 +1223,7 @@ $("examples").innerHTML=EXAMPLES.map(function(ex,i){
     +'<h3>'+ex.title+'</h3><p>'+ex.idea+'</p><p class="meta">'+ex.meta+'</p></div>';
 }).join("");
 EXAMPLES.forEach(function(ex,i){buildStage($("exStage"+i),ex,i);});
-buildStage($("heroStage"),EXAMPLES[0],0);
+/* contoh video utama memakai contoh-gemini-kecil.mp4 */
 /* ---------- isi paket & faq ---------- */
 var PACK=[
  ["Prompt tokoh dari rakitanmu","Tokoh yang kamu rakit jadi prompt siap tempel, sampai 5 tokoh per cerita, sama persis di tiap episode."],
