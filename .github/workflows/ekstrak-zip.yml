@@ -1,0 +1,28 @@
+name: Ekstrak zip sementara
+on:
+  push:
+    paths:
+      - paket-cerita-kartun-server.zip
+permissions:
+  contents: write
+jobs:
+  ekstrak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak dan commit
+        run: |
+          unzip -o paket-cerita-kartun-server.zip
+          test -f index.html
+          test -f api/unlock.js
+          test -f contoh-gemini-kecil.mp4
+          rm -f paket-cerita-kartun-server.zip README-DEPLOY.md .github/workflows/ekstrak-zip.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          ls -la
+          ls -la api
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Deploy server Paket Cerita: index.html + api/unlock.js"
+          git push
