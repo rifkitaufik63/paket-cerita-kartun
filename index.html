@@ -389,7 +389,8 @@ footer a{color:#4ade80;font-weight:800}
       </div>
       <div class="prompt-out" id="promptOut" aria-live="polite"></div>
       <div class="row">
-        <button class="btn btn-yellow" id="copyPrompt" type="button">Salin prompt lengkap</button>
+        <button class="btn btn-yellow" id="makePrompt" type="button">Buat prompt</button>
+        <button class="btn btn-ghost" id="copyPrompt" type="button">Salin prompt lengkap</button>
         <button class="btn btn-ghost" id="copyChar" type="button">Salin prompt tokoh saja</button>
         <button class="btn btn-ghost" id="downloadPrompt" type="button">Unduh .txt</button>
       </div>
@@ -867,71 +868,61 @@ $("castRow").innerHTML=castSpec.map(function(sp){
 }).join("");
 var pc=JSON.parse(JSON.stringify(PRESETS[6]));pc.pose="melambai";pc.expression="gembira";pc.glasses=true;pc.shirt="batik";pc.shirtColor="#8a5a2b";pc.scarf="#5b7fb8";
 $("priceChar").innerHTML=charSVG(pc,false);
-/* ---------- prompt ---------- */
-var LABEL={};
-GROUPS.forEach(function(g){g.items.forEach(function(it){
-  if(it.type==="chips")it.opts.forEach(function(o){LABEL[it.key+":"+o[0]]=o[1].toLowerCase();});
-});});
-EXPR.forEach(function(o){LABEL["expression:"+o[0]]=o[1].toLowerCase();});
-POSE.forEach(function(o){LABEL["pose:"+o[0]]=o[1].toLowerCase();});
-function L(key,val){return LABEL[key+":"+val]||val;}
-function describe(c){
-  var parts=[];
-  parts.push("ukuran "+L("size",c.size)+", kepala "+L("head",c.head)+", postur "+L("posture",c.posture)+", tinggi "+L("height",c.height));
-  parts.push("kulit "+c.skin);
-  if(c.hair==="botak")parts.push("botak");
-  else if(c.hair==="hijab")parts.push("hijab model "+L("hijabModel",c.hijabModel)+" warna "+c.hairColor);
-  else parts.push("rambut "+L("hair",c.hair)+" warna "+c.hairColor);
-  if(c.hat!=="tanpa")parts.push("memakai "+L("hat",c.hat)+" warna "+c.hatColor);
-  parts.push("mata "+L("eyes",c.eyes));
-  if(c.nose!=="tanpa")parts.push("hidung "+L("nose",c.nose));
-  if(c.lip)parts.push("bibir "+c.lip);
-  if(c.mustache)parts.push("kumis "+c.mustache);
-  if(c.beard)parts.push("jenggot "+c.beard);
-  [["glasses","kacamata"],["lashes","bulu mata lentik"],["thickBrows","alis tebal"],["mole","tahi lalat di pipi"],["freckles","bintik pipi"],["wrinkles","kerut halus"],["blush","rona pipi"],["headset","headset"]].forEach(function(t){
-    if(c[t[0]])parts.push(t[1]);
-  });
-  parts.push("baju "+L("shirt",c.shirt)+" warna "+c.shirtColor+" dengan aksen "+c.shirtColor2);
-  parts.push(L("bottom",c.bottom)+" warna "+c.pantsColor);
-  if(c.sarong)parts.push("sarung warna "+c.sarong);
-  parts.push(L("shoes",c.shoes)+" warna "+c.shoesColor);
-  [["necklace","kalung"],["earrings","anting"],["scarf","syal"],["bag","tas selempang"],["mask","masker"]].forEach(function(t){
-    if(c[t[0]])parts.push(t[1]+" warna "+c[t[0]]);
-  });
-  return parts.join(", ");
+/* ---------- prompt: hanya dari server setelah kode akses diverifikasi ---------- */
+var accessCodeMemory="";
+var lastPrompt="";
+var lastCharPrompt="";
+function renderPrompt(){
+  if(accessCodeMemory){
+    lastPrompt="";lastCharPrompt="";
+    $("promptOut").textContent="Pengaturan berubah — klik Buat prompt untuk mengambil prompt terbaru dari server.";
+  }
 }
-function charPrompt(){
-  var lines=chars.map(function(c,i){
-    return (i+1)+". "+c.name+" — "+describe(c)+".";
-  }).join("\n");
-  return "TOKOH (jangan diubah antar adegan, sama persis di tiap episode):\n"+lines
-    +"\nGaya gambar: kartun 3D low-poly kampung Indonesia — tokoh chibi kepala besar badan kecil dengan garis tepi tebal cokelat tua, rumah atap genting merah, pohon faceted, tanah lapang hangat warna senja, bayangan lembut di bawah tokoh. "
-    +"Ekspresi yang dipakai bergantian: netral, senyum, gembira, sedih, kaget, curiga, mikir, cemas, serius, tenang, ngantuk, lelah, menangis. "
-    +"Pose: berdiri, melambai, meraih, pegang HP, menelepon, lihat jam, bawa tas, mendorong, duduk, makan, berjalan, buka tangan, tampak belakang.";
-}
-function fullPrompt(){
-  return "Buatkan video cerita kartun bersuara dari ide ini:\n\""+$("idea").value.trim()+"\"\n\n"
-    +charPrompt()+"\n\n"
-    +"POLA CERITA: "+$("pattern").value+".\n"
-    +"FORMAT: "+$("format").value+".\n"
-    +"LATAR UTAMA: "+$("place").value+" (versi siang, senja, dan malam bila perlu; beri label nama barang bila lucu).\n"
-    +"SUARA: "+$("voice").value+".\n\n"
-    +"ATURAN ADEGAN & ANIMASI:\n"
-    +"- Detik pertama langsung konflik atau pertanyaan yang bikin penasaran, jangan pembuka lambat.\n"
-    +"- Satu adegan satu aksi jelas; tokoh benar-benar bergerak (berjalan, melambai, meraih), bukan foto diam digeser.\n"
-    +"- Satu tokoh besar di tengah layar per adegan; ganti adegan dengan potongan tegas (cut) ke tokoh lain, ke benda penting (mangkuk, pintu, foto), lalu adegan lebar di penutup. Kamera kebanyakan diam dengan dorong masuk pelan; zoom kilat hanya di momen kaget atau twist.\n"
-    +"- Judul pertanyaan kecil di kiri atas sepanjang video, kata kuncinya kuning. Beri label PETUNJUK 1, 2, 3 di kanan atas saat petunjuk muncul; adegan kenangan dibuat sepia.\n"
-    +"- Subtitel cuma 2-3 kata sekali tampil di bawah tengah, huruf putih tebal bertepi hitam, kata yang sedang diucapkan menyala kuning mengikuti suara.\n"
-    +"- Musik latar pelan dan mengecil otomatis saat narator bicara.\n"
-    +"- Efek suara per detik: langkah kaki, pintu, suasana pasar/kampung, momen kaget dan haru.\n"
-    +"- Akhiri dengan twist atau kalimat penutup yang mengundang komentar, lalu ajakan halus untuk episode berikutnya.\n\n"
-    +"Kirim hasilnya sebagai: (1) naskah per adegan dengan timing detik, (2) prompt gambar/animasi tiap adegan, (3) daftar efek suara dan musik per detik, (4) caption + 5 hashtag untuk unggahan.";
-}
-function renderPrompt(){$("promptOut").textContent=fullPrompt();}
 ["idea","pattern","format","place","voice"].forEach(function(id){
   $(id).addEventListener("input",renderPrompt);
   $(id).addEventListener("change",renderPrompt);
 });
+function promptPayload(){
+  return {
+    code:accessCodeMemory,
+    characters:chars,
+    idea:$("idea").value.trim(),
+    pattern:$("pattern").value,
+    format:$("format").value,
+    place:$("place").value,
+    voice:$("voice").value
+  };
+}
+function postUnlock(body){
+  return fetch("/api/unlock",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(data){
+      if(!r.ok){
+        var err=new Error(data.error||"Gagal menghubungi server, coba lagi ya");
+        err.status=r.status;
+        throw err;
+      }
+      return data;
+    });
+  });
+}
+function fetchPrompt(){
+  if(!accessCodeMemory)return Promise.reject(new Error("Masukkan kode akses dulu ya"));
+  $("promptOut").textContent="Mengambil prompt dari server…";
+  return postUnlock(promptPayload()).then(function(data){
+    lastPrompt=data.prompt||"";
+    lastCharPrompt=data.charPrompt||"";
+    $("promptOut").textContent=lastPrompt;
+    return data;
+  }).catch(function(err){
+    $("promptOut").textContent="";
+    toast(err.message||"Gagal mengambil prompt, coba lagi ya");
+    throw err;
+  });
+}
 var toastTimer;
 function toast(msg){
   var t=$("toast");t.textContent=msg;t.classList.add("show");
@@ -948,14 +939,21 @@ function copyText(text,msg){
     ta.remove();
   }
 }
-$("copyPrompt").onclick=function(){copyText(fullPrompt(),"Prompt lengkap tersalin — tempel ke AI favoritmu");};
-$("copyChar").onclick=function(){copyText(charPrompt(),"Prompt tokoh tersalin");};
+$("makePrompt").onclick=function(){fetchPrompt().then(function(){toast("Prompt siap — tinggal salin");}).catch(function(){});};
+$("copyPrompt").onclick=function(){
+  fetchPrompt().then(function(data){copyText(data.prompt,"Prompt lengkap tersalin — tempel ke AI favoritmu");}).catch(function(){});
+};
+$("copyChar").onclick=function(){
+  fetchPrompt().then(function(data){copyText(data.charPrompt,"Prompt tokoh tersalin");}).catch(function(){});
+};
 $("downloadPrompt").onclick=function(){
-  var blob=new Blob([fullPrompt()],{type:"text/plain;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="prompt-cerita-kartun.txt";a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-  toast("File prompt diunduh");
+  fetchPrompt().then(function(data){
+    var blob=new Blob([data.prompt],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="prompt-cerita-kartun.txt";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    toast("File prompt diunduh");
+  }).catch(function(){});
 };
 /* ---------- contoh hasil: video bergerak + suara rekaman ---------- */
 function treeSVG(x,y,sc){
@@ -1272,11 +1270,21 @@ $("faq").innerHTML=FAQ.map(function(f){
   return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>';
 }).join("");
 function tryUnlock(){
-  var v=$("lockCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(v==="KARTUN100"){
+  var v=$("lockCode").value.trim();
+  if(!v){toast("Masukkan kode akses dulu ya");return;}
+  var btn=$("unlockBtn");
+  btn.disabled=true;btn.textContent="Mengecek…";
+  postUnlock({code:v,action:"verify"}).then(function(){
+    accessCodeMemory=v;
+    $("lockCode").value="";
     $("lockBox").hidden=true;$("promptUnlocked").hidden=false;
     toast("Kode diterima — semua prompt terbuka");
-  }else toast("Kode aksesnya belum cocok, cek lagi ya");
+    return fetchPrompt();
+  }).catch(function(err){
+    toast(err.status===401?"Kode aksesnya belum cocok, cek lagi ya":(err.message||"Gagal menghubungi server, coba lagi ya"));
+  }).then(function(){
+    btn.disabled=false;btn.textContent="Buka";
+  });
 }
 $("unlockBtn").onclick=tryUnlock;
 $("lockCode").addEventListener("keydown",function(e){if(e.key==="Enter")tryUnlock();});
